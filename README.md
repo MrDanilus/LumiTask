@@ -1,7 +1,25 @@
-# Tauri + Vue + TypeScript
+## ToDo
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
-
-## Recommended IDE Setup
-
-- [VS Code](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+### 🌿 Repository
+- [ ] Description
+- [ ] README QoL
+- [ ] LICENSE
+- [ ] CHANGELOG
+- [ ] CI/CD
+### 🖼️ App
+- [ ] Multilanguages
+- [ ] GUI Settings
+- [ ] GUI Themes
+- [ ] Logs
+- [ ] Tests
+- [ ] Icon
+### ⚙️ Core
+- [x] Search
+- [ ] Tags
+    - [ ] Icon
+    - [ ] Color
+- [ ] Subtasks
+- [ ] Auto-fix errors
+### ✨ Features
+- [ ] API
+- [ ] Statistics

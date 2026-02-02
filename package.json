@@ -10,8 +10,10 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@noction/vue-use-flexsearch": "^1.1.7",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-opener": "^2",
+    "flexsearch": "^0.8.212",
     "vue": "^3.5.13",
     "vue-router": "^4.6.4"
   },

@@ -1,7 +1,8 @@
 <template>
-  <main class="center-v">
+  <main>
     <div class="header">
-      <input class="search" :disabled="true" size="36" placeholder="Поиск">
+      <input class="search" v-model="searchQuery"
+        size="36" placeholder="Поиск">
       <PlusIcon class="task-new" @click="newTask"/>
     </div>
     <div v-if="!pending">
@@ -12,7 +13,7 @@
         />
       </div>
       <div v-else class="tasks">
-        <div v-for="task in tasks">
+        <div v-if="!searchQuery" v-for="task in tasks">
           <div v-if="'Err' in task">
             <p class="error">
               Не удалось получить задачу<br>Ошибка: 
@@ -33,6 +34,21 @@
             <EditIcon class="task-edit" @click="editTask(task.Ok)"/>
           </div>
         </div>
+        <div v-else v-for="task in results">
+          <div :class="['task', {'completed': task.completed}]">
+            <div class="priority center-vh" 
+              @click="toggleTask(task.id, !task.completed)">
+              <div :style="{'--color': priorityToColor(task.priority)}" >
+                <CheckIcon class="icon"/>
+              </div>
+            </div>
+            <div class="text">
+              <p class="name">{{ task.name }}</p>
+              <p class="description">{{ task.description }}</p>
+            </div>
+            <EditIcon class="task-edit" @click="editTask(task)"/>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -47,20 +63,28 @@ import PlusIcon from '@icon/plus.svg?component';
 import CheckIcon from '@icon/check.svg?component';
 import EditIcon from '@icon/edit.svg?component';
 import TextButton from '@/components/TextButton.vue';
-
-import { invoke } from '@tauri-apps/api/core';
-import { onBeforeMount, ref } from 'vue';
 import { priorityToColor, Task } from '@script/task';
 import { router } from '@/router';
 
-const pending = ref(true);
+import { invoke } from '@tauri-apps/api/core';
+import { onBeforeMount, ref, shallowRef } from 'vue';
+import { Index } from 'flexsearch';
+import { useFlexSearch } from '@noction/vue-use-flexsearch';
 
+const pending = ref(true);
 const tasks = ref<Result<Task, string>[]>([]);
+const tasksUnwraped = ref<Task[]>([]);
 onBeforeMount(async () => {
   await invoke<Result<Task, string>[]>('list_task')
     .then((res) => { 
       tasks.value = res;
+      res.forEach((t) => {
+        if ('Ok' in t) {tasksUnwraped.value.push(t.Ok)}
+      });
+
       sortTasks();
+      initSearch();
+
       pending.value = false;
     })
     .catch((err) => console.error(err));
@@ -78,6 +102,15 @@ function sortTasks() {
       return b.item.Ok.priority - a.item.Ok.priority; 
     })
     .map(obj => obj.item);
+}
+
+const searchQuery = ref('');
+const index = shallowRef(new Index({ preset: 'match' }));
+const { results } = useFlexSearch(searchQuery, index, tasksUnwraped)
+function initSearch() {
+  tasks.value.forEach(task => {
+    if ('Ok' in task) {index.value.add(task.Ok.id, task.Ok.name)}
+  })
 }
 
 function newTask() {
@@ -109,8 +142,9 @@ main{
 
 .header{
   display: flex;
-  gap: 8px;
+  justify-content: center;
   align-items: center;
+  gap: 8px;
 }
 .header .task-new{
   cursor: pointer;
@@ -171,6 +205,9 @@ html.dark .search{
 
   border: 2px solid var(--color);
   border-radius: 100%;
+}
+.task.completed .priority div{
+  border-color: color-mix(in srgb, var(--color), transparent 60%);
 }
 .task .priority .icon{
   padding: 2px;
